@@ -33,9 +33,10 @@ jobs:
 
       - name: Apply App Icon & Android Permissions
         run: |
+          sudo apt-get update && sudo apt-get install -y python3-pil
           python3 - << 'PY'
-          import os, subprocess
           from pathlib import Path
+          from PIL import Image
 
           sizes = {
             'mipmap-mdpi': 48,
@@ -45,14 +46,17 @@ jobs:
             'mipmap-xxxhdpi': 192,
           }
           res_dir = Path('android/app/src/main/res')
-          fg_src = 'resources/icon_foreground.png' if Path('resources/icon_foreground.png').exists() else 'resources/icon.png'
+          icon_img = Image.open('resources/icon.png').convert('RGBA')
+          fg_path = Path('resources/icon_foreground.png')
+          fg_img = Image.open(fg_path if fg_path.exists() else 'resources/icon.png').convert('RGBA')
+
           for folder, sz in sizes.items():
             d = res_dir / folder
             d.mkdir(parents=True, exist_ok=True)
             fg_sz = int(sz * 2.25)
-            subprocess.run(['convert', 'resources/icon.png', '-resize', f'{sz}x{sz}', str(d / 'ic_launcher.png')], check=True)
-            subprocess.run(['convert', 'resources/icon.png', '-resize', f'{sz}x{sz}', str(d / 'ic_launcher_round.png')], check=True)
-            subprocess.run(['convert', fg_src, '-resize', f'{fg_sz}x{fg_sz}', str(d / 'ic_launcher_foreground.png')], check=True)
+            icon_img.resize((sz, sz), Image.Resampling.LANCZOS).save(d / 'ic_launcher.png', 'PNG')
+            icon_img.resize((sz, sz), Image.Resampling.LANCZOS).save(d / 'ic_launcher_round.png', 'PNG')
+            fg_img.resize((fg_sz, fg_sz), Image.Resampling.LANCZOS).save(d / 'ic_launcher_foreground.png', 'PNG')
 
           bg_xml = res_dir / 'values' / 'ic_launcher_background.xml'
           bg_xml.parent.mkdir(parents=True, exist_ok=True)
