@@ -104,7 +104,7 @@ jobs:
               "    }\n"
           )
           txt = txt.replace('buildTypes {', sign_block + '\n    buildTypes {', 1)
-          txt = re.sub(r'(release\s*\{)', r'\1\n            signingConfig signingConfigs.release', txt, count=1)
+          txt = re.sub(r'(buildTypes\s*\{\s*release\s*\{)', r'\1\n            signingConfig signingConfigs.release', txt, count=1)
           g_path.write_text(txt, encoding='utf-8')
           PY
 
