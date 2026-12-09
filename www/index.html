@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#CBE8F8">
+  <title>طريق المعرفة — لعبة الجري التعليمية</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- ==================== شاشة بداية مجنون استديو ==================== -->
+    <div id="splash-majnon" class="splash-majnon" aria-label="مجنون استديو يقدّم">
+      <div class="splash-logo-box"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M22 98 V22 H98 V98 H42 V42 H78 V76 H60 V60" stroke="#F4EFE2" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="60" cy="58" r="10.5" fill="#2F6BFF"/>
+</svg></div>
+      <div class="splash-title-ar" data-i18n="splashTitle">مجنون استديو يقدّم</div>
+      <div class="splash-title-en" dir="ltr">majnon.studio</div>
+    </div>
+
+    <!-- ==================== 1. الشاشة الرئيسية ==================== -->
+    <section id="screen-home" class="screen active" aria-label="الشاشة الرئيسية">
+      <!-- خلفية السماء والسحب والنجوم -->
+      <div class="sky-backdrop" aria-hidden="true">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <span class="sparkle sp-1">✦</span>
+        <span class="sparkle sp-2">★</span>
+        <span class="sparkle sp-3">✦</span>
+        <span class="sparkle sp-4">★</span>
+      </div>
+
+      <!-- الشريط العلوي -->
+      <header class="home-topbar">
+        <div class="topbar-group">
+          <div class="pill-badge profile-pill" title="أفضل نتيجة">
+            <span class="avatar-circle" aria-hidden="true">🎓</span>
+            <span class="pill-text"><span data-i18n="bestLabel">أفضل:</span> <strong id="home-best-score">0</strong></span>
+          </div>
+          <div class="pill-badge stars-pill" title="مجموع النجوم">
+            <span class="star-icon" aria-hidden="true">⭐</span>
+            <strong id="home-total-stars">0</strong>
+          </div>
+        </div>
+        <div class="topbar-group">
+          <button id="btn-home-lang" class="icon-pill-btn lang-pill-btn" aria-label="تغيير اللغة / Switch Language" title="تغيير اللغة / Switch Language">EN</button>
+          <button id="btn-home-settings" class="icon-pill-btn" aria-label="الإعدادات" title="الإعدادات">⚙️</button>
+          <button id="btn-home-sound" class="icon-pill-btn" aria-label="تبديل الصوت" title="الصوت">🔊</button>
+        </div>
+      </header>
+
+      <!-- المحتوى الرئيسي القابل للتمرير -->
+      <main class="home-content">
+        <!-- شعار اللعبة 3D -->
+        <div class="hero-logo-wrap">
+          <div class="logo-cloud-bg" aria-hidden="true"></div>
+          <div class="logo-cap-decor" aria-hidden="true">🎓</div>
+          <div class="logo-pencil-decor" aria-hidden="true">✏️</div>
+          <h1 class="game-title-3d" aria-label="طريق المعرفة">
+            <span class="title-top" data-i18n="titleTop">طريق</span>
+            <span class="title-bottom" data-i18n="titleBottom">المعرفة</span>
+          </h1>
+          <div class="subtitle-pill" data-i18n="subtitle">رحلة العلم والتفكير السريع</div>
+        </div>
+
+        <!-- الشخصية التعليمية في المنتصف (SVG عالي التفاصيل مطابق للمرجع) -->
+        <div class="hero-mascot-stage">
+          <div class="floating-prop prop-book-l" aria-hidden="true">📕</div>
+          <div class="floating-prop prop-book-r" aria-hidden="true">📖</div>
+          <div class="floating-prop prop-pencil-r" aria-hidden="true">✏️</div>
+          <div class="floating-prop prop-star-l" aria-hidden="true">⭐</div>
+
+          <img id="hero-mascot-img" class="hero-mascot-img" src="assets/hero_mascot.webp" alt="شخصية طريق المعرفة تقرأ كتابًا">
+        </div>
+
+        <!-- أزرار اختيار مصدر الأسئلة (مدمجة ومرتبة في صفحة واحدة) -->
+        <div class="source-buttons-grid">
+          <button id="btn-mode-study" class="btn-3d btn-sky" data-source="study">
+            <span class="btn-icon-box">📚</span>
+            <span class="btn-label-wrap">
+              <strong data-i18n="cardPdfTitle">ملف PDF أو صور</strong>
+              <small id="badge-study-status" data-i18n="cardPdfSub">رفع PDF أو تصوير صفحات الكتاب</small>
+            </span>
+          </button>
+
+          <button id="btn-mode-general" class="btn-3d btn-purple selected-mode" data-source="general">
+            <span class="btn-icon-box">💡</span>
+            <span class="btn-label-wrap">
+              <strong data-i18n="cardGeneralTitle">أسئلة عامة</strong>
+              <small id="badge-general-status" data-i18n="cardGeneralSub">75 سؤالًا بدون إنترنت</small>
+            </span>
+          </button>
+        </div>
+
+        <!-- بطاقة إعدادات الجولة -->
+        <div class="round-setup-card" id="round-setup-card">
+          <div class="setup-header">
+            <span class="setup-title" data-i18n="setupTitle">⚙️ إعدادات الجولة</span>
+            <span class="active-source-pill" id="active-source-label" data-i18n="sourceGeneral">المصدر: الأسئلة العامة</span>
+          </div>
+
+          <div class="setup-row">
+            <label data-i18n="labelQCount">عدد الأسئلة</label>
+            <div class="chip-group" id="chips-question-count">
+              <button type="button" class="chip" data-val="5">5</button>
+              <button type="button" class="chip active" data-val="10">10</button>
+              <button type="button" class="chip" data-val="20">20</button>
+              <button type="button" class="chip" data-val="30">30</button>
+              <button type="button" class="chip" data-val="50">50</button>
+            </div>
+          </div>
+
+          <div class="setup-row">
+            <label data-i18n="labelDuration">مدة الجولة</label>
+            <div class="chip-group" id="chips-duration">
+              <button type="button" class="chip" data-val="180" data-i18n="dur3">3 د</button>
+              <button type="button" class="chip active" data-val="300" data-i18n="dur5">5 د</button>
+              <button type="button" class="chip" data-val="600" data-i18n="dur10">10 د</button>
+              <button type="button" class="chip" data-val="custom" data-i18n="durCustom">مخصص</button>
+            </div>
+            <div id="custom-duration-wrap" class="custom-duration-wrap hidden">
+              <input type="number" id="input-custom-minutes" min="1" max="60" value="7" aria-label="عدد الدقائق المخصص">
+              <span data-i18n="minuteUnit">دقيقة</span>
+            </div>
+          </div>
+
+          <div class="setup-row">
+            <label data-i18n="labelDiff">الصعوبة</label>
+            <div class="chip-group" id="chips-difficulty">
+              <button type="button" class="chip" data-val="easy" data-i18n="diffEasy">سهل</button>
+              <button type="button" class="chip active" data-val="medium" data-i18n="diffMedium">متوسط</button>
+              <button type="button" class="chip" data-val="hard" data-i18n="diffHard">صعب</button>
+            </div>
+          </div>
+
+          <div class="setup-row compact-row">
+            <label for="range-think-time"><span data-i18n="thinkSpeedPrefix">سرعة وصول الإجابة (Slow Motion):</span> <strong id="label-think-time">4.5</strong> <span data-i18n="secUnitPlural">ثوانٍ</span></label>
+            <input type="range" id="range-think-time" min="3" max="10" step="0.5" value="4.5">
+          </div>
+
+          <button id="btn-start-run" class="btn-3d btn-start-game">
+            <span data-i18n="startRun">🚀 ابدأ الجري الآن</span>
+          </button>
+        </div>
+        <a href="https://www.instagram.com/majnon.studio?bqrl=MXZkZm41emg3emk0bA==" target="_blank" rel="noopener" class="home-studio-credit" dir="auto">مجنون استديو - majnon studio</a>
+      </main>
+
+      <!-- شريط سفلي عملي -->
+      <nav class="home-bottom-dock" aria-label="شريط التنقل">
+        <button id="btn-dock-stats" class="dock-item">
+          <span class="dock-ico">🏆</span>
+          <span data-i18n="dockStats">إحصائياتي</span>
+        </button>
+        <button id="btn-dock-source-preview" class="dock-item">
+          <span class="dock-ico">📚</span>
+          <span data-i18n="dockBank">الأسئلة الجاهزة</span>
+        </button>
+        <button id="btn-dock-howto" class="dock-item">
+          <span class="dock-ico">❓</span>
+          <span data-i18n="dockHelp">طريقة اللعب</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ==================== 2. شاشة اللعب ==================== -->
+    <section id="screen-game" class="screen" aria-label="شاشة اللعب">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- واجهة HUD العلوية -->
+      <div class="game-hud-top">
+        <div class="hud-status-row">
+          <div class="hud-pill hearts-pill" id="hud-hearts" aria-label="القلوب المتبقية">
+            <span class="heart-icons">❤️❤️❤️</span>
+            <span class="heart-count">× 3</span>
+          </div>
+
+          <div class="hud-center-meta">
+            <span class="hud-timer-pill" id="hud-round-timer">05:00</span>
+            <button id="btn-game-pause" class="hud-pause-btn" aria-label="إيقاف مؤقت">⏸️</button>
+          </div>
+
+          <div class="hud-pill score-pill">
+            <span class="score-main">⭐ <strong id="hud-score">0</strong></span>
+            <span class="score-dist" id="hud-distance">0m</span>
+          </div>
+        </div>
+
+        <!-- بطاقة السؤال + مؤقت Slow Motion -->
+        <div id="hud-question-card" class="hud-question-card hidden" role="status" aria-live="polite">
+          <div class="question-meta-bar">
+            <span class="q-number-badge" id="hud-q-number">1 / 10</span>
+            <span class="q-source-badge" id="hud-q-source" data-i18n="hudDefaultSource">عامة</span>
+            <span class="slowmo-countdown-badge" id="hud-slowmo-badge">⏱️ <strong id="hud-think-seconds">7.0</strong> <span data-i18n="secUnitShort">ث</span></span>
+          </div>
+          <p class="hud-question-text" id="hud-question-text">...</p>
+          <div class="slowmo-progress-track">
+            <div class="slowmo-progress-fill" id="hud-slowmo-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- إشعار التغذية الراجعة (صحيح / خطأ / عائق) -->
+      <div id="hud-feedback-toast" class="hud-feedback-toast hidden"></div>
+
+      <!-- أزرار التحكم باللمس في الأسفل (يمين / يسار + قفز / انزلاق) -->
+      <div class="game-touch-controls">
+        <button id="btn-touch-right" class="touch-arrow-btn" aria-label="تحرك لليمين">
+          <span>›</span>
+        </button>
+        <div class="touch-center-cluster">
+          <button id="btn-touch-jump" class="touch-action-btn" aria-label="قفز" title="قفز">⬆️</button>
+          <div class="lane-indicator-dots" aria-hidden="true">
+            <span class="lane-dot" data-lane="0"></span>
+            <span class="lane-dot active" data-lane="1"></span>
+            <span class="lane-dot" data-lane="2"></span>
+          </div>
+          <button id="btn-touch-slide" class="touch-action-btn" aria-label="انزلاق" title="انزلاق">⬇️</button>
+        </div>
+        <button id="btn-touch-left" class="touch-arrow-btn" aria-label="تحرك لليسار">
+          <span>‹</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. نافذة الإيقاف المؤقت ==================== -->
+    <div id="modal-pause" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="إيقاف مؤقت">
+      <div class="modal-card compact-modal">
+        <h2 data-i18n="pauseTitle">⏸️ اللعبة متوقفة مؤقتًا</h2>
+        <p class="modal-desc" data-i18n="pauseDesc">خذ نفسًا عميقًا واستعد لإكمال الطريق!</p>
+        <div class="modal-actions-col">
+          <button id="btn-resume-game" class="btn-3d btn-start-game" data-i18n="resumeBtn">▶️ استئناف الجري</button>
+          <button id="btn-restart-game" class="btn-3d btn-sky" data-i18n="restartBtn">🔄 إعادة الجولة</button>
+          <button id="btn-quit-to-home" class="btn-3d btn-coral" data-i18n="quitHomeBtn">🏠 العودة للرئيسية</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. شاشة النتائج ==================== -->
+    <div id="modal-results" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="نتيجة الجولة">
+      <div class="modal-card results-modal">
+        <div class="results-trophy" id="res-trophy">🏆</div>
+        <h2 id="res-title">أحسنت! انتهت الجولة</h2>
+        <p class="modal-desc" id="res-reason">أكملت جميع الأسئلة بنجاح</p>
+
+        <div class="results-grid">
+          <div class="res-stat">
+            <span data-i18n="statScore">النقاط</span>
+            <strong id="res-score">0</strong>
+          </div>
+          <div class="res-stat">
+            <span data-i18n="statCorrect">الإجابات الصحيحة</span>
+            <strong id="res-correct">0 / 0</strong>
+          </div>
+          <div class="res-stat">
+            <span data-i18n="statDist">المسافة</span>
+            <strong id="res-distance">0m</strong>
+          </div>
+          <div class="res-stat">
+            <span data-i18n="statStars">النجوم المجموعة</span>
+            <strong id="res-stars">0 ⭐</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions-col">
+          <button id="btn-play-again" class="btn-3d btn-start-game" data-i18n="playAgainBtn">🔄 العب مرة أخرى</button>
+          <button id="btn-results-home" class="btn-3d btn-purple" data-i18n="resHomeBtn">🏠 الرئيسية</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. نافذة الكتاب الموحدة (PDF + صور وكاميرا) ==================== -->
+    <div id="modal-study" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="رفع PDF أو صور الكتاب">
+      <div class="modal-card tall-modal">
+        <div class="modal-header-bar">
+          <h3 data-i18n="studyModalTitle">📚 أسئلة من كتاب (PDF أو صور)</h3>
+          <button class="modal-close-btn" data-close="modal-study" aria-label="إغلاق">✕</button>
+        </div>
+
+        <div class="study-tabs">
+          <button type="button" id="tab-btn-pdf" class="study-tab active" data-tab="pdf" data-i18n="tabPdf">📄 ملف PDF</button>
+          <button type="button" id="tab-btn-camera" class="study-tab" data-tab="camera" data-i18n="tabCamera">📷 تصوير / صور</button>
+        </div>
+
+        <div class="modal-body-scroll">
+          <!-- تبويب 1: PDF -->
+          <div id="tab-panel-pdf" class="study-tab-panel">
+            <div class="visual-guide-card">
+              <div class="guide-svg-wrap" aria-hidden="true">
+                <svg viewBox="0 0 84 64" width="76" height="58">
+                  <rect x="14" y="4" width="44" height="56" rx="7" fill="#E6F4FE" stroke="#4FB5E6" stroke-width="2.5"/>
+                  <rect x="22" y="14" width="28" height="5" rx="2.5" fill="#4FB5E6"/>
+                  <rect x="22" y="24" width="28" height="4" rx="2" fill="#9BD6F4"/>
+                  <rect x="22" y="32" width="22" height="4" rx="2" fill="#9BD6F4"/>
+                  <rect x="22" y="40" width="26" height="4" rx="2" fill="#9BD6F4"/>
+                  <rect x="44" y="36" width="32" height="18" rx="6" fill="#EF6D62"/>
+                  <text x="60" y="48" text-anchor="middle" fill="#FFF" font-size="10" font-weight="900">PDF</text>
+                </svg>
+              </div>
+              <div class="guide-tips">
+                <strong data-i18n="pdfGuideTitle">إرشادات ملف الـ PDF:</strong>
+                <ul>
+                  <li data-i18n="pdfGuide1">ارفع ملف .pdf لكتاب أو ملخص أو ورقة عمل (عربي أو إنجليزي).</li>
+                  <li data-i18n="pdfGuide2">حدّد 3 إلى 5 صفحات في كل جولة لنتائج أدق وأسرع.</li>
+                  <li data-i18n="pdfGuide3">يدعم الملفات النصية والمصوّرة معًا.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="upload-dropzone" id="pdf-dropzone">
+              <input type="file" id="input-pdf-file" accept=".pdf,application/pdf" hidden>
+              <div class="dropzone-ico">📁</div>
+              <p data-i18n="pickPdfDesc">اختر ملف PDF من جهازك</p>
+              <small data-i18n="pdfLangSupport">يدعم النصوص العربية والإنجليزية والصفحات المصورة عبر OCR</small>
+              <button type="button" id="btn-pick-pdf" class="btn-3d btn-sky btn-sm" data-i18n="pickPdfBtn">اختيار ملف PDF</button>
+            </div>
+
+            <div id="pdf-progress-box" class="progress-box hidden">
+              <span id="pdf-progress-text" data-i18n="pdfReading">جارٍ قراءة الملف...</span>
+              <div class="slowmo-progress-track">
+                <div class="slowmo-progress-fill" id="pdf-progress-bar" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div id="pdf-error-box" class="alert-box error hidden"></div>
+
+            <div id="pdf-info-panel" class="hidden">
+              <div class="file-meta-card">
+                <div><strong data-i18n="pdfNameLabel">اسم الملف:</strong> <span id="pdf-file-name"></span></div>
+                <div><strong data-i18n="pdfPagesLabel">عدد الصفحات:</strong> <span id="pdf-page-count"></span></div>
+              </div>
+
+              <div class="page-selector-box">
+                <label for="input-pdf-pages" data-i18n="pdfPagesInputLabel">الصفحات (مثال: 1-5 أو اتركه للكل):</label>
+                <div class="inline-input-row">
+                  <input type="text" id="input-pdf-pages" placeholder="الكل (مثال: 1-3)" data-i18n-placeholder="pdfPagesPlaceholder">
+                  <button type="button" id="btn-extract-pdf-pages" class="btn-3d btn-purple btn-sm" data-i18n="extractPdfBtn">استخراج النص</button>
+                </div>
+              </div>
+
+              <div id="pdf-preview-wrap" class="hidden">
+                <label for="pdf-extracted-text" data-i18n="previewLabel">معاينة النص المستخرج:</label>
+                <textarea id="pdf-extracted-text" rows="5" dir="auto"></textarea>
+                <div class="gen-controls-row">
+                  <div>
+                    <label for="pdf-gen-count" data-i18n="qCountColon">عدد الأسئلة:</label>
+                    <select id="pdf-gen-count">
+                      <option value="5" data-i18n="opt5">5 أسئلة</option>
+                      <option value="10" selected data-i18n="opt10">10 أسئلة</option>
+                      <option value="20" data-i18n="opt20">20 سؤالًا</option>
+                      <option value="30" data-i18n="opt30">30 سؤالًا</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="pdf-gen-diff" data-i18n="diffColon">الصعوبة:</label>
+                    <select id="pdf-gen-diff">
+                      <option value="easy" data-i18n="diffEasy">سهل</option>
+                      <option value="medium" selected data-i18n="diffMedium">متوسط</option>
+                      <option value="hard" data-i18n="diffHard">صعب</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="button" id="btn-generate-from-pdf" class="btn-3d btn-start-game" data-i18n="genPdfBtn">✨ توليد الأسئلة واعتمادها</button>
+                <div id="pdf-gen-status" class="alert-box success hidden"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- تبويب 2: صور وكاميرا الكتاب -->
+          <div id="tab-panel-camera" class="study-tab-panel hidden">
+            <div class="visual-guide-card">
+              <div class="guide-svg-wrap" aria-hidden="true">
+                <svg viewBox="0 0 84 64" width="76" height="58">
+                  <rect x="10" y="8" width="40" height="50" rx="5" fill="#FFFDF8" stroke="#8B63D9" stroke-width="2.2"/>
+                  <line x1="18" y1="18" x2="42" y2="18" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="18" y1="27" x2="42" y2="27" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="18" y1="36" x2="36" y2="36" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="62" cy="20" r="9" fill="#FFE066"/>
+                  <rect x="44" y="32" width="32" height="24" rx="6" fill="#5BC4EB" stroke="#FFFFFF" stroke-width="2"/>
+                  <circle cx="60" cy="44" r="6" fill="#FFFFFF"/>
+                  <circle cx="60" cy="44" r="3" fill="#2F364B"/>
+                </svg>
+              </div>
+              <div class="guide-tips">
+                <strong data-i18n="camGuideTitle">كيف تصوّر الصفحة بوضوح؟</strong>
+                <ul>
+                  <li data-i18n="camGuide1">ضع الصفحة في إضاءة جيدة وتجنّب ظل اليد.</li>
+                  <li data-i18n="camGuide2">صوّر بشكل مستقيم ومباشر من الأعلى وقريب من النص.</li>
+                  <li data-i18n="camGuide3">يدعم الصفحات العربية والإنجليزية معًا.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="camera-controls-bar">
+              <button type="button" id="btn-open-live-camera" class="btn-3d btn-coral btn-sm" data-i18n="openCamBtn">📸 فتح الكاميرا</button>
+              <button type="button" id="btn-pick-book-images" class="btn-3d btn-sky btn-sm" data-i18n="pickImgsBtn">🖼️ اختيار صور</button>
+              <input type="file" id="input-book-images" accept="image/*" capture="environment" multiple hidden>
+            </div>
+
+            <div id="camera-permission-note" class="alert-box info hidden"></div>
+
+            <div id="live-camera-box" class="live-camera-box hidden">
+              <video id="camera-video" autoplay playsinline muted></video>
+              <div class="live-cam-actions">
+                <button type="button" id="btn-capture-frame" class="btn-3d btn-start-game btn-sm" data-i18n="captureBtn">التقاط الصفحة</button>
+                <button type="button" id="btn-stop-camera" class="btn-3d btn-coral btn-sm" data-i18n="stopCamBtn">إغلاق الكاميرا</button>
+              </div>
+            </div>
+
+            <div id="captured-pages-section" class="hidden">
+              <div class="section-mini-title"><span data-i18n="capturedPagesLabel">الصفحات المضافة</span> (<span id="captured-pages-count">0</span>):</div>
+              <div id="captured-pages-list" class="captured-pages-grid"></div>
+              <button type="button" id="btn-run-ocr" class="btn-3d btn-purple" data-i18n="runOcrBtn">🔍 استخراج النص من الصور (OCR)</button>
+            </div>
+
+            <div id="ocr-progress-box" class="progress-box hidden">
+              <span id="ocr-progress-text" data-i18n="ocrRunning">جارٍ تحسين الصور واستخراج النص...</span>
+              <div class="slowmo-progress-track">
+                <div class="slowmo-progress-fill" id="ocr-progress-bar" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div id="ocr-review-wrap" class="hidden">
+              <label for="ocr-extracted-text" data-i18n="ocrPreviewLabel">راجع النص المستخرج قبل التوليد:</label>
+              <textarea id="ocr-extracted-text" rows="5" dir="auto"></textarea>
+              <div class="gen-controls-row">
+                <div>
+                  <label for="ocr-gen-count" data-i18n="qCountColon">عدد الأسئلة:</label>
+                  <select id="ocr-gen-count">
+                    <option value="5" data-i18n="opt5">5 أسئلة</option>
+                    <option value="10" selected data-i18n="opt10">10 أسئلة</option>
+                    <option value="20" data-i18n="opt20">20 سؤالًا</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="ocr-gen-diff" data-i18n="diffColon">الصعوبة:</label>
+                  <select id="ocr-gen-diff">
+                    <option value="easy" data-i18n="diffEasy">سهل</option>
+                    <option value="medium" selected data-i18n="diffMedium">متوسط</option>
+                    <option value="hard" data-i18n="diffHard">صعب</option>
+                  </select>
+                </div>
+              </div>
+              <button type="button" id="btn-generate-from-ocr" class="btn-3d btn-start-game" data-i18n="genOcrBtn">✨ إنشاء الأسئلة من الصور</button>
+              <div id="ocr-gen-status" class="alert-box success hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 7. نافذة الإعدادات العامة ==================== -->
+    <div id="modal-settings" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="الإعدادات">
+      <div class="modal-card compact-modal">
+        <div class="modal-header-bar">
+          <h3 data-i18n="settingsTitle">⚙️ الإعدادات</h3>
+          <button class="modal-close-btn" data-close="modal-settings" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="settings-list">
+          <label class="toggle-row">
+            <span data-i18n="soundFxLabel">🔊 المؤثرات الصوتية</span>
+            <input type="checkbox" id="setting-sound-toggle" checked>
+          </label>
+          <div class="setting-field">
+            <label for="setting-think-time" data-i18n="thinkTimeLabel">⏱️ وقت التفكير الافتراضي (ثوانٍ):</label>
+            <input type="number" id="setting-think-time" min="3" max="10" step="0.5" value="4.5">
+          </div>
+
+          <button type="button" id="btn-save-settings" class="btn-3d btn-start-game" data-i18n="saveSettingsBtn">حفظ الإعدادات</button>
+
+          <div class="studio-credit-card">
+            <div class="studio-credit-info">
+              <div class="studio-mini-logo"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M22 98 V22 H98 V98 H42 V42 H78 V76 H60 V60" stroke="#F4EFE2" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="60" cy="58" r="10.5" fill="#2F6BFF"/>
+</svg></div>
+              <div>
+                <strong data-i18n="studioCredit">من إنشاء مجنون استديو</strong>
+                <small dir="ltr">majnon.studio</small>
+              </div>
+            </div>
+            <a href="https://www.instagram.com/majnon.studio?bqrl=MXZkZm41emg3emk0bA==" target="_blank" rel="noopener" class="btn-instagram">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="2.2"/>
+  <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2.2"/>
+  <circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>
+</svg>
+              <span data-i18n="instagram">إنستجرام</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 8. نافذة الإحصائيات / الطريقة / الأسئلة الجاهزة ==================== -->
+    <div id="modal-info" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="معلومات">
+      <div class="modal-card compact-modal">
+        <div class="modal-header-bar">
+          <h3 id="modal-info-title">معلومات</h3>
+          <button class="modal-close-btn" data-close="modal-info" aria-label="إغلاق">✕</button>
+        </div>
+        <div id="modal-info-body" class="modal-body-scroll"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- مكتبات معالجة PDF و OCR (مع تعامل ذكي عند انقطاع الشبكة) -->
+  <script async src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin="anonymous"></script>
+
+  <!-- وحدات اللعبة -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
