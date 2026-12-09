@@ -1,0 +1,129 @@
+name: Build Android APK & AAB (طريق المعرفة)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Generate Android project & sync www
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply App Icon & Android Permissions
+        run: |
+          python3 - << 'PY'
+          import os, subprocess
+          from pathlib import Path
+
+          sizes = {
+            'mipmap-mdpi': 48,
+            'mipmap-hdpi': 72,
+            'mipmap-xhdpi': 96,
+            'mipmap-xxhdpi': 144,
+            'mipmap-xxxhdpi': 192,
+          }
+          res_dir = Path('android/app/src/main/res')
+          fg_src = 'resources/icon_foreground.png' if Path('resources/icon_foreground.png').exists() else 'resources/icon.png'
+          for folder, sz in sizes.items():
+            d = res_dir / folder
+            d.mkdir(parents=True, exist_ok=True)
+            fg_sz = int(sz * 2.25)
+            subprocess.run(['convert', 'resources/icon.png', '-resize', f'{sz}x{sz}', str(d / 'ic_launcher.png')], check=True)
+            subprocess.run(['convert', 'resources/icon.png', '-resize', f'{sz}x{sz}', str(d / 'ic_launcher_round.png')], check=True)
+            subprocess.run(['convert', fg_src, '-resize', f'{fg_sz}x{fg_sz}', str(d / 'ic_launcher_foreground.png')], check=True)
+
+          bg_xml = res_dir / 'values' / 'ic_launcher_background.xml'
+          bg_xml.parent.mkdir(parents=True, exist_ok=True)
+          bg_xml.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#F7F2DF</color>\n</resources>\n', encoding='utf-8')
+
+          manifest_path = Path('android/app/src/main/AndroidManifest.xml')
+          manifest = manifest_path.read_text(encoding='utf-8')
+          perms = '''    <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />'''
+          if 'android.permission.CAMERA' not in manifest:
+            manifest = manifest.replace('<application', perms + '\n    <application', 1)
+            manifest_path.write_text(manifest, encoding='utf-8')
+          PY
+
+      - name: Generate Release Keystore & Sign Config
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD || 'tariq123456' }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD || 'tariq123456' }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'tariq_key' }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > android/app/release.keystore
+          else
+            keytool -genkeypair -v -keystore android/app/release.keystore \
+              -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$KEY_PASS" \
+              -dname "CN=TariqAlMaarifa, OU=Game, O=Studio, L=City, S=State, C=SA"
+          fi
+          python3 - << 'PY'
+          import os, re
+          from pathlib import Path
+          g_path = Path('android/app/build.gradle')
+          txt = g_path.read_text(encoding='utf-8')
+          sign_block = (
+              "\n    signingConfigs {\n"
+              "        release {\n"
+              "            storeFile file(\"release.keystore\")\n"
+              f"            storePassword \"{os.environ['KS_PASS']}\"\n"
+              f"            keyAlias \"{os.environ['KEY_ALIAS']}\"\n"
+              f"            keyPassword \"{os.environ['KEY_PASS']}\"\n"
+              "        }\n"
+              "    }\n"
+          )
+          txt = txt.replace('buildTypes {', sign_block + '\n    buildTypes {', 1)
+          txt = re.sub(r'(release\s*\{)', r'\1\n            signingConfig signingConfigs.release', txt, count=1)
+          g_path.write_text(txt, encoding='utf-8')
+          PY
+
+      - name: Build Signed APK & AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease
+
+      - name: Package Deliverables (APK + AAB)
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/طريق المعرفة.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/طريق المعرفة.aab"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tariq-al-maarifa-apk
+          path: dist/*.apk
+
+      - name: Upload AAB Artifact (Google Play)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tariq-al-maarifa-aab
+          path: dist/*.aab
