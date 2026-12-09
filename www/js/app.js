@@ -1,4 +1,5 @@
 import { soundEngine } from './audio/soundEngine.js';
+import { adManager, AD_CONFIG } from './ads/adManager.js';
 import { GENERAL_QUESTIONS, GENERAL_QUESTIONS_EN, pickGeneralQuestions } from './data/generalQuestions.js';
 import { applyLanguage, getMsg } from './i18n.js';
 import { GameEngine } from './engine/gameEngine.js';
@@ -9,6 +10,8 @@ import { generateQuestionsFromText, smartCleanOcrText } from './processors/quest
 // ضع هنا رابط Cloudflare Worker الخاص بك مرة واحدة ليعمل الذكاء الاصطناعي لجميع اللاعبين تلقائيًا:
 const DEFAULT_AI_ENDPOINT = 'https://dawn-boat-b054majnon.majnon-studio.workers.dev';
 const STORAGE_KEY = 'tariq_al_maarifa_state_v1';
+let revivedThisRound = false;
+let pendingEndResult = null;
 
 const state = {
   source: 'general', // 'general' | 'pdf' | 'camera'
@@ -208,21 +211,12 @@ function initGameEngine() {
     },
     onRequestPause: () => pauseGame(),
     onGameEnd: (res) => {
-      state.roundsPlayed += 1;
-      state.totalStars += res.stars;
-      if (res.score > state.bestScore) state.bestScore = res.score;
-      saveState();
-      applyLanguage(state.lang);
-  syncHomeUI();
-
-      $('res-trophy').textContent = res.reason === 'completed' ? '🏆' : res.reason === 'no_hearts' ? '💔' : '⏱️';
-      $('res-title').textContent = res.reason === 'completed' ? (state.lang === 'en' ? 'Great Job! Awesome Run' : 'أحسنت! رحلة معرفية رائعة') : (state.lang === 'en' ? 'Round Over!' : 'انتهت الجولة!');
-      $('res-reason').textContent = res.message;
-      $('res-score').textContent = res.score.toLocaleString('en-US');
-      $('res-correct').textContent = `${res.correctCount} / ${res.answeredCount}`;
-      $('res-distance').textContent = `${res.distance}m`;
-      $('res-stars').textContent = `${res.stars} ⭐`;
-      openModal('modal-results');
+      if (res.reason === 'no_hearts' && !revivedThisRound) {
+        pendingEndResult = res;
+        openModal('modal-revive');
+        return;
+      }
+      finalizeRoundEnd(res);
     }
   });
 
@@ -259,6 +253,8 @@ function buildRoundQuestions() {
 }
 
 function startRound() {
+  revivedThisRound = false;
+  pendingEndResult = null;
   const customChip = document.querySelector('#chips-duration .chip.active');
   if (customChip && customChip.dataset.val === 'custom') {
     const mins = Math.max(1, Math.min(60, parseInt($('input-custom-minutes').value, 10) || 5));
@@ -753,3 +749,62 @@ document.addEventListener('visibilitychange', () => {
     pauseGame();
   }
 });
+
+
+function finalizeRoundEnd(res) {
+  if (!res) return;
+  state.roundsPlayed += 1;
+  state.totalStars += res.stars;
+  if (res.score > state.bestScore) state.bestScore = res.score;
+  saveState();
+  applyLanguage(state.lang);
+  syncHomeUI();
+
+  $('res-trophy').textContent = res.reason === 'completed' ? '🏆' : res.reason === 'no_hearts' ? '💔' : '⏱️';
+  $('res-title').textContent = res.reason === 'completed' ? (state.lang === 'en' ? 'Great Job! Awesome Run' : 'أحسنت! رحلة معرفية رائعة') : (state.lang === 'en' ? 'Round Over!' : 'انتهت الجولة!');
+  $('res-reason').textContent = res.message;
+  $('res-score').textContent = res.score.toLocaleString('en-US');
+  $('res-correct').textContent = `${res.correctCount} / ${res.answeredCount}`;
+  $('res-distance').textContent = `${res.distance}m`;
+  $('res-stars').textContent = `${res.stars} ⭐`;
+  openModal('modal-results');
+}
+
+function initAdsAndCoffee() {
+  const coffeeBtn = $('btn-buy-coffee');
+  if (coffeeBtn && AD_CONFIG.buyMeACoffeeUrl) {
+    coffeeBtn.href = AD_CONFIG.buyMeACoffeeUrl;
+  }
+  adManager.init();
+
+  const watchBtn = $('btn-revive-watch');
+  const endBtn = $('btn-revive-end');
+  if (watchBtn) {
+    watchBtn.addEventListener('click', async () => {
+      watchBtn.disabled = true;
+      const origTxt = watchBtn.textContent;
+      watchBtn.textContent = getMsg(state.lang, 'reviveLoading') || '⏳ Loading Ad...';
+      const ok = await adManager.showRewardedContinue();
+      watchBtn.disabled = false;
+      watchBtn.textContent = origTxt;
+      closeModal('modal-revive');
+      if (ok) {
+        revivedThisRound = true;
+        pendingEndResult = null;
+        engine.revive(2);
+      } else {
+        finalizeRoundEnd(pendingEndResult);
+        pendingEndResult = null;
+      }
+    });
+  }
+  if (endBtn) {
+    endBtn.addEventListener('click', () => {
+      closeModal('modal-revive');
+      finalizeRoundEnd(pendingEndResult);
+      pendingEndResult = null;
+    });
+  }
+}
+
+initAdsAndCoffee();

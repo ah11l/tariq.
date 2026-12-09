@@ -58,6 +58,7 @@
 
       <!-- المحتوى الرئيسي القابل للتمرير -->
       <main class="home-content">
+        <a id="btn-buy-coffee" class="buy-coffee-pill" href="https://buymeacoffee.com/majnon.studio" target="_blank" rel="noopener">☕ <span data-i18n="coffeeBtn">Buy me a coffee</span></a>
         <!-- شعار اللعبة 3D -->
         <div class="hero-logo-wrap">
           <div class="logo-cloud-bg" aria-hidden="true"></div>
@@ -238,6 +239,20 @@
           <button id="btn-resume-game" class="btn-3d btn-start-game" data-i18n="resumeBtn">▶️ استئناف الجري</button>
           <button id="btn-restart-game" class="btn-3d btn-sky" data-i18n="restartBtn">🔄 إعادة الجولة</button>
           <button id="btn-quit-to-home" class="btn-3d btn-coral" data-i18n="quitHomeBtn">🏠 العودة للرئيسية</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== نافذة الإكمال بمشاهدة إعلان ==================== -->
+    <div id="modal-revive" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="إكمال اللعب">
+      <div class="modal-card compact-modal">
+        <div class="results-trophy">💔</div>
+        <h2 data-i18n="reviveTitle">نفدت القلوب!</h2>
+        <p class="modal-desc" data-i18n="reviveDesc">شاهد إعلاناً قصيراً واحصل على +2 قلب لإكمال الجري!</p>
+        <div class="modal-actions-col">
+          <button id="btn-revive-watch" class="btn-3d btn-start-game" data-i18n="reviveWatchBtn">🎬 أكمل بمشاهدة إعلان (+2 ❤️)</button>
+          <button id="btn-revive-end" class="btn-3d btn-coral" data-i18n="reviveEndBtn">🏁 إنهاء الجولة</button>
         </div>
       </div>
     </div>
@@ -510,7 +525,7 @@
   </div>
 
   <!-- مكتبات معالجة PDF و OCR (مع تعامل ذكي عند انقطاع الشبكة) -->
-  <script async src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
   <script async src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin="anonymous"></script>
 

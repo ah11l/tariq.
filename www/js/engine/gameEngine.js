@@ -259,6 +259,22 @@ export class GameEngine {
 
   pause() { this.paused = true; soundEngine.stopBgm(); }
   resume() { this.paused = false; soundEngine.startBgm(); this.lastTs = performance.now(); }
+  revive(extraHearts = 2) {
+    this.hearts = extraHearts;
+    this.invulnTimer = 2.2;
+    this.expression = 'happy';
+    this.expressionTimer = 1.0;
+    this.obstacles = this.obstacles.filter(o => o.z > 8.5);
+    this.activeGateGroup = null;
+    this.cooldownToNextQ = 2.4;
+    this.running = true;
+    this.paused = false;
+    this.lastTime = performance.now();
+    this._emitHud();
+    soundEngine.startBgm();
+    this._loop(this.lastTime);
+  }
+
   stop() {
     this.running = false;
     soundEngine.stopBgm();
