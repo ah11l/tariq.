@@ -1,7 +1,7 @@
 export const I18N = {
   ar: {
     pageTitle: 'طريق المعرفة — لعبة الجري التعليمية',
-    langBtn: 'EN',
+    langBtn: '🇸🇦 ع',
     splashTitle: 'مجنون استديو يقدّم',
     bestLabel: 'أفضل:',
     coffeeBtn: 'Buy me a coffee · ادعمني بقهوة',
@@ -99,7 +99,7 @@ export const I18N = {
   },
   en: {
     pageTitle: 'Path of Knowledge — Educational Runner',
-    langBtn: 'عربي',
+    langBtn: '🇺🇸 E',
     splashTitle: 'majnon.studio presents',
     bestLabel: 'Best:',
     coffeeBtn: 'Buy me a coffee',

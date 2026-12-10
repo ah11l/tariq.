@@ -242,6 +242,10 @@ export class GameEngine {
     this._emitHud();
     soundEngine.startBgm();
 
+    this._startLoop();
+  }
+
+  _startLoop() {
     this.lastTs = performance.now();
     cancelAnimationFrame(this.rafId);
     const loop = (ts) => {
@@ -269,10 +273,9 @@ export class GameEngine {
     this.cooldownToNextQ = 2.4;
     this.running = true;
     this.paused = false;
-    this.lastTime = performance.now();
     this._emitHud();
     soundEngine.startBgm();
-    this._loop(this.lastTime);
+    this._startLoop();
   }
 
   stop() {
@@ -469,7 +472,7 @@ export class GameEngine {
         const clearedLow = o.kind === 'low' && this.jumpY >= 0.48;
         const clearedHigh = o.kind === 'high' && this.slideTimer > 0;
         if (!clearedLow && !clearedHigh) {
-          const tip = o.kind === 'low' ? 'اقفز فوق الحاجز! -1 قلب' : o.kind === 'high' ? 'انزلق تحت العارضة! -1 قلب' : 'تفادَ المكتبة! -1 قلب';
+          const tip = o.kind === 'low' ? (this.lang === 'en' ? 'Jump over the barrier! -1 ❤️' : 'اقفز فوق الحاجز! -1 قلب') : o.kind === 'high' ? (this.lang === 'en' ? 'Slide under the bar! -1 ❤️' : 'انزلق تحت العارضة! -1 قلب') : (this.lang === 'en' ? 'Dodge the shelf! -1 ❤️' : 'تفادَ المكتبة! -1 قلب');
           o.hit = true;
           this._handleHit(tip);
           this.obstacles.splice(i, 1);
